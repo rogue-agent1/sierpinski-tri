@@ -1,11 +1,13 @@
-# sierpinski
+# sierpinski-tri
 
-Sierpinski triangle and carpet generators.""".
-
-Zero dependencies. Python 3.8+.
+Sierpinski Triangle Generator. Zero-dependency, single-file Python CLI.
 
 ## Usage
 
 ```bash
 python3 sierpinski.py --help
 ```
+
+## License
+
+MIT

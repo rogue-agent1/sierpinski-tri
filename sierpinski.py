@@ -1,27 +1,55 @@
 #!/usr/bin/env python3
-"""sierpinski - Sierpinski triangle and carpet generators."""
-import sys
-def triangle(n):
-    size=2**n;rows=[]
-    for y in range(size):
-        row=""
-        for x in range(size):row+=" " if x&y else "█"
-        rows.append(row)
-    return rows
-def carpet(n):
-    if n==0:return[["█"]]
-    prev=carpet(n-1);size=len(prev)
-    grid=[[" "]*(size*3) for _ in range(size*3)]
-    for dy in range(3):
-        for dx in range(3):
-            if dy==1 and dx==1:continue
-            for y in range(size):
-                for x in range(size):grid[dy*size+y][dx*size+x]=prev[y][x]
+"""Sierpinski Triangle - Generate via chaos game and recursive subdivision."""
+import sys, random
+
+def chaos_game(iterations=10000, size=60, seed=42):
+    random.seed(seed)
+    vertices = [(size//2, 0), (0, size-1), (size-1, size-1)]
+    x, y = random.choice(vertices)
+    grid = [[" "]*size for _ in range(size)]
+    for _ in range(iterations):
+        vx, vy = random.choice(vertices)
+        x = (x + vx) // 2; y = (y + vy) // 2
+        if 0 <= y < size and 0 <= x < size: grid[y][x] = "*"
     return grid
-if __name__=="__main__":
-    shape=sys.argv[1] if len(sys.argv)>1 else "triangle"
-    n=int(sys.argv[2]) if len(sys.argv)>2 else 4
-    if shape=="triangle":
-        for row in triangle(n):print(row)
-    elif shape=="carpet":
-        for row in carpet(n):print("".join(row))
+
+def recursive(depth, size=64):
+    grid = [[" "]*size for _ in range(size)]
+    def fill(x, y, s, d):
+        if d == 0:
+            for dy in range(s):
+                for dx in range(s):
+                    if dy + y < size and dx + x < size: grid[dy+y][dx+x] = "*"
+            return
+        hs = s // 2
+        fill(x + hs // 2, y, hs, d - 1)
+        fill(x, y + hs, hs, d - 1)
+        fill(x + hs, y + hs, hs, d - 1)
+    fill(0, 0, size, depth)
+    return grid
+
+def pascals_triangle(rows=32):
+    grid = [[" "]*(rows*2) for _ in range(rows)]
+    row = [1]
+    for r in range(rows):
+        for i, v in enumerate(row):
+            if v % 2: grid[r][rows - r + i * 2] = "*"
+        row = [1] + [row[i]+row[i+1] for i in range(len(row)-1)] + [1]
+    return grid
+
+def render(grid):
+    return "\n".join("".join(r).rstrip() for r in grid)
+
+def main():
+    method = sys.argv[1] if len(sys.argv) > 1 else "chaos"
+    print(f"=== Sierpinski Triangle ({method}) ===\n")
+    if method == "recursive":
+        grid = recursive(4, 32)
+    elif method == "pascal":
+        grid = pascals_triangle(32)
+    else:
+        grid = chaos_game(15000, 40)
+    print(render(grid))
+
+if __name__ == "__main__":
+    main()
